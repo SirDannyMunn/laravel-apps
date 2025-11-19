@@ -3,6 +3,7 @@
 namespace ElfSundae\Apps;
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class AppsServiceProvider extends ServiceProvider
@@ -19,6 +20,37 @@ class AppsServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->publishAssets();
         }
+
+        $this->registerDynamicSessionListeners();
+    }
+
+    /**
+     * Register dynamic session domain listeners for tenancy events.
+     *
+     * @return void
+     */
+    protected function registerDynamicSessionListeners()
+    {
+        if (! $this->app['config']->get('apps.dynamic_sessions', false)) {
+            return;
+        }
+
+        // Check if tenancy package is installed
+        if (! class_exists(\Stancl\Tenancy\Events\TenancyBootstrapped::class)) {
+            return;
+        }
+
+        $sessionManager = new DynamicSessionManager($this->app);
+
+        // Set dynamic session domain when tenancy is bootstrapped
+        Event::listen(\Stancl\Tenancy\Events\TenancyBootstrapped::class, function () use ($sessionManager) {
+            $sessionManager->setDynamicSessionDomain();
+        });
+
+        // Reset session domain when reverting to central context
+        Event::listen(\Stancl\Tenancy\Events\RevertedToCentralContext::class, function () use ($sessionManager) {
+            $sessionManager->resetSessionDomain();
+        });
     }
 
     /**

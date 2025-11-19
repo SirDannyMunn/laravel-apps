@@ -4,6 +4,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Dynamic Session Domain
+    |--------------------------------------------------------------------------
+    |
+    | When enabled, the session domain will be automatically set based on
+    | the current request host. This is useful for multi-tenant applications
+    | where each tenant may have a different domain.
+    |
+    | Requires stancl/tenancy package to be installed.
+    |
+    */
+
+    'dynamic_sessions' => env('APPS_DYNAMIC_SESSIONS', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------
     |
