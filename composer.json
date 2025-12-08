@@ -1,5 +1,5 @@
 {
-    "name": "omergy/laravel-apps",
+    "name": "elfsundae/laravel-apps",
     "type": "library",
     "description": "Laravel multi-application support.",
     "keywords": ["laravel", "multi", "multiple", "application", "assets", "domain"],
